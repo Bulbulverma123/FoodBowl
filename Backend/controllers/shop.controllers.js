@@ -1,5 +1,6 @@
 import Shop from "../models/shop.model.js";
 import uploadOnCloudinary from "../utils/cloudinary.js";
+import { seedSignatureData, SIGNATURE_SHOP_NAME } from "../utils/seedSignatureData.js";
 
 export const createEditShop = async (req, res) => {
     try {
@@ -57,6 +58,23 @@ export const getShopByCity = async (req, res) => {
     } catch (error) {
         console.error("get shop by city error:", error);
         return res.status(500).json({ message: `get shop by city error ${error.message || error}` })
+    }
+}
+
+export const getSignatureMenu = async (req, res) => {
+    try {
+        let shop = await Shop.findOne({ name: SIGNATURE_SHOP_NAME }).populate("items");
+        if (!shop || !shop.items || shop.items.length === 0) {
+            await seedSignatureData();
+            shop = await Shop.findOne({ name: SIGNATURE_SHOP_NAME }).populate("items");
+        }
+        if (!shop) {
+            return res.status(404).json({ message: "Signature menu not available" });
+        }
+        return res.status(200).json({ shop, items: shop.items || [] });
+    } catch (error) {
+        console.error("get signature menu error:", error);
+        return res.status(500).json({ message: `get signature menu error ${error.message || error}` });
     }
 }
 

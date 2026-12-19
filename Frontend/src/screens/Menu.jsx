@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../Components/Nav";
 import Footer from "../Components/Footer";
 import { addToCart } from "../redux/cartSlice";
+import { serverUrl } from "../App";
 
 const SIGNATURE_SHOP_ID = "foodbowl-signature-menu";
 const SIGNATURE_SHOP_NAME = "FoodBowl Signature Kitchen";
@@ -12,6 +14,39 @@ const Menu = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [toastMessage, setToastMessage] = useState("");
+  const [signatureShop, setSignatureShop] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const loadSignatureMenu = async () => {
+    try {
+      const { data } = await axios.get(`${serverUrl}/api/shop/signature-menu`);
+      if (data?.shop?._id) {
+        const itemsByName = {};
+        (data.items || []).forEach((dbItem) => {
+          if (dbItem?.name) {
+            itemsByName[dbItem.name.toLowerCase()] = dbItem;
+          }
+        });
+        const loaded = {
+          shopId: data.shop._id,
+          shopName: data.shop.name || SIGNATURE_SHOP_NAME,
+          itemsByName,
+        };
+        setSignatureShop(loaded);
+        return loaded;
+      }
+    } catch (error) {
+      console.error("Failed to load signature menu from DB:", error);
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    loadSignatureMenu();
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const foodItems = [
     {
@@ -104,34 +139,38 @@ const Menu = () => {
     },
   ];
 
-  const dispatchSignatureItem = (item) => {
+  const dispatchSignatureItem = async (item) => {
+    const shopInfo = signatureShop || (await loadSignatureMenu());
+    const dbItem = shopInfo?.itemsByName?.[item.name.toLowerCase()];
+
     dispatch(
       addToCart({
         item: {
-          _id: `signature-${item.id}`,
-          name: item.name,
-          price: item.numericPrice,
-          image: item.img,
-          foodType: item.foodType || "veg",
-          category: item.category,
+          _id: dbItem?._id || `signature-${item.id}`,
+          name: dbItem?.name || item.name,
+          price: dbItem?.price ?? item.numericPrice,
+          image: dbItem?.image || item.img,
+          foodType: dbItem?.foodType || item.foodType || "veg",
+          category: dbItem?.category || item.category,
           quantity: 1,
         },
-        shopId: SIGNATURE_SHOP_ID,
-        shopName: SIGNATURE_SHOP_NAME,
+        shopId: shopInfo?.shopId || SIGNATURE_SHOP_ID,
+        shopName: shopInfo?.shopName || SIGNATURE_SHOP_NAME,
       })
     );
   };
 
-  const handleAddToCart = (item) => {
-    dispatchSignatureItem(item);
+  const handleAddToCart = async (item) => {
+    await dispatchSignatureItem(item);
     setToastMessage(`✅ ${item.name} added to cart!`);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage("");
     }, 2500);
   };
 
-  const handleOrderNow = (item) => {
-    dispatchSignatureItem(item);
+  const handleOrderNow = async (item) => {
+    await dispatchSignatureItem(item);
     navigate("/cart");
   };
 
