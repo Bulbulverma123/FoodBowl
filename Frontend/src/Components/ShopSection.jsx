@@ -14,22 +14,45 @@ const ShopSection = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showingAllFallback, setShowingAllFallback] = useState(false);
 
   useEffect(() => {
-    if (city) {
+    let cancelled = false;
+    const fetchShops = async () => {
       setLoading(true);
       setError(null);
-      axios.get(`${serverUrl}/api/shop/city/${city}`)
-        .then(res => {
-          setShops(res.data);
+      setShowingAllFallback(false);
+      try {
+        let result = [];
+        if (city && city.trim() !== "") {
+          const cityRes = await axios.get(`${serverUrl}/api/shop/city/${encodeURIComponent(city.trim())}`);
+          result = Array.isArray(cityRes.data) ? cityRes.data : [];
+        }
+        // Fallback: if city is not detected or has no shops, show all available shops
+        if (result.length === 0) {
+          const allRes = await axios.get(`${serverUrl}/api/shop/all`);
+          result = Array.isArray(allRes.data) ? allRes.data : [];
+          if (city && city.trim() !== "" && result.length > 0) {
+            setShowingAllFallback(true);
+          }
+        }
+        if (!cancelled) {
+          setShops(result);
           setLoading(false);
-        })
-        .catch(err => {
-          console.log(err);
+        }
+      } catch (err) {
+        console.log(err);
+        if (!cancelled) {
           setError("Failed to load shops. Please try again.");
           setLoading(false);
-        });
-    }
+        }
+      }
+    };
+
+    fetchShops();
+    return () => {
+      cancelled = true;
+    };
   }, [city]);
 
   const selectShop = (shop) => {
@@ -89,6 +112,13 @@ const ShopSection = () => {
           )}
           {!loading && !error && (
             <div className="row">
+              {showingAllFallback && (
+                <div className="col-12 mb-3">
+                  <div className="alert alert-warning py-2 text-center mb-0">
+                    Showing all available FoodBowl shops (no shops found in {city}).
+                  </div>
+                </div>
+              )}
               {shops.length === 0 ? (
                 <div className="col-12 text-center">
                   <div className="alert alert-info">
@@ -111,7 +141,13 @@ const ShopSection = () => {
                       />
                       <div className="card-body">
                         <h5 className="card-title">{shop.name}</h5>
-                        <p className="card-text text-muted">{shop.address}</p>
+                        <p className="card-text text-muted mb-1">{shop.address}</p>
+                        {shop.city && (
+                          <small className="text-secondary d-block mb-1">
+                            <i className="fa-solid fa-location-dot me-1"></i>
+                            {shop.city}{shop.state ? `, ${shop.state}` : ''}
+                          </small>
+                        )}
                         {shop.items && (
                           <small className="text-info">{shop.items.length} items available</small>
                         )}

@@ -61,6 +61,16 @@ export const getShopByCity = async (req, res) => {
     }
 }
 
+export const getAllShops = async (req, res) => {
+    try {
+        const shops = await Shop.find({}).populate('items').sort({ createdAt: -1 })
+        return res.status(200).json(shops || [])
+    } catch (error) {
+        console.error("get all shops error:", error);
+        return res.status(500).json({ message: `get all shops error ${error.message || error}` })
+    }
+}
+
 export const getSignatureMenu = async (req, res) => {
     try {
         let shop = await Shop.findOne({ name: SIGNATURE_SHOP_NAME }).populate("items");
