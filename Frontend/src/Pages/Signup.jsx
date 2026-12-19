@@ -30,6 +30,9 @@ const Signup = () => {
         { withCredentials: true }
       );
       console.log("Signup Success:", result.data);
+      if (result.data?.token) {
+        localStorage.setItem("foodbowl_token", result.data.token);
+      }
       dispatch(setUserData(result.data));
       
       if (role === "owner") {
@@ -69,6 +72,9 @@ const Signup = () => {
       );
       
       console.log("Google Sign-Up Success:", data);
+      if (data?.token) {
+        localStorage.setItem("foodbowl_token", data.token);
+      }
       dispatch(setUserData(data));
       
       if (role === "owner") {

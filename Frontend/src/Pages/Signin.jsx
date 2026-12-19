@@ -30,6 +30,9 @@ const Signin = () => {
         { email, password },
         { withCredentials: true }
       );
+      if (result.data?.token) {
+        localStorage.setItem("foodbowl_token", result.data.token);
+      }
       dispatch(setUserData(result.data));
       navigate("/");
     } catch (error) {
@@ -59,6 +62,9 @@ const Signin = () => {
       );
       
       console.log("Backend Response:", data);
+      if (data?.token) {
+        localStorage.setItem("foodbowl_token", data.token);
+      }
       dispatch(setUserData(data));
       navigate("/");
       

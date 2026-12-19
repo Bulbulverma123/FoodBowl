@@ -43,7 +43,9 @@ export const signUp = async (req, res) => {
         const token = await genToken(user._id)
         res.cookie("token", token, getCookieOptions(req))
   
-        return res.status(201).json(user)
+        const userObj = user.toObject ? user.toObject() : { ...user }
+        delete userObj.password
+        return res.status(201).json({ ...userObj, token })
 
     } catch (error) {
         return res.status(500).json({ message: `sign up error: ${error.message || error}` })
@@ -71,7 +73,9 @@ export const signIn = async (req, res) => {
         const token = await genToken(user._id)
         res.cookie("token", token, getCookieOptions(req))
   
-        return res.status(200).json(user)
+        const userObj = user.toObject ? user.toObject() : { ...user }
+        delete userObj.password
+        return res.status(200).json({ ...userObj, token })
 
     } catch (error) {
         return res.status(500).json({ message: `sign In error: ${error.message || error}` })
@@ -168,7 +172,9 @@ export const googleAuth = async (req, res) => {
         const token = await genToken(user._id);
         res.cookie("token", token, getCookieOptions(req));
   
-        return res.status(200).json(user);
+        const userObj = user.toObject ? user.toObject() : { ...user };
+        delete userObj.password;
+        return res.status(200).json({ ...userObj, token });
 
     } catch (error) {
         return res.status(500).json({ message: `googleAuth error: ${error.message || error}` });

@@ -129,7 +129,13 @@ const Navbar = ({ setSearch }) => {
             {userData ? (
               <button
                 className="btn btn-outline-light"
-                onClick={() => {
+                onClick={async () => {
+                  localStorage.removeItem("foodbowl_token");
+                  try {
+                    await axios.post(`${serverUrl}/api/auth/signout`, {}, { withCredentials: true });
+                  } catch (error) {
+                    console.log(error);
+                  }
                   dispatch(setUserData(null)); // Clear user data
                   navigate("/login");
                 }}

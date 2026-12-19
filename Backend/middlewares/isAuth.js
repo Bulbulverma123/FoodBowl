@@ -2,7 +2,9 @@ import jwt from "jsonwebtoken"
 
 const isAuth = async (req, res, next) => {
     try {
-        const token = req.cookies && req.cookies.token
+        const authHeader = req.headers && req.headers.authorization
+        const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null
+        const token = (req.cookies && req.cookies.token) || bearerToken
         if (!token) {
             return res.status(401).json({ message: "Unauthorized: No token provided" })
         }
