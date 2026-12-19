@@ -154,7 +154,7 @@ const Orders = () => {
                                       <div className="d-flex justify-content-between align-items-center">
                                         <h6 className="mb-0">
                                           <i className="fa-solid fa-store me-1"></i>
-                                          {shopOrder.shop.name}
+                                          {shopOrder.shop?.name || shopOrder.shopName || "FoodBowl Signature Kitchen"}
                                         </h6>
                                         {getStatusBadge(shopOrder.status)}
                                       </div>

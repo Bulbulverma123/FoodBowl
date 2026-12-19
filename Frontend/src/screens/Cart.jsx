@@ -127,7 +127,8 @@ const Cart = () => {
             quantity: item.quantity,
             price: item.price,
             name: item.name,
-            shop: shopId
+            shop: shopId,
+            shopName: shopData.shopName
           })),
           paymentMethod: 'cash',
           deliveryAddress: {
@@ -157,7 +158,8 @@ const Cart = () => {
           quantity: item.quantity,
           price: item.price,
           name: item.name,
-          shop: item.shopId
+          shop: item.shopId,
+          shopName: item.shopName
         }));
 
         const placeResp = await axios.post(
@@ -298,8 +300,8 @@ const Cart = () => {
                     <div className="col-md-4">
                       <h6 className="mb-1">{item.name}</h6>
                       <p className="text-muted mb-1">{item.category}</p>
-                      <span className={`badge ${item.foodType === 'veg' ? 'bg-success' : 'bg-danger'}`}>
-                        {item.foodType.toUpperCase()}
+                      <span className={`badge ${(item.foodType || 'veg') === 'veg' ? 'bg-success' : 'bg-danger'}`}>
+                        {(item.foodType || 'veg').toUpperCase()}
                       </span>
                     </div>
                     <div className="col-md-2">

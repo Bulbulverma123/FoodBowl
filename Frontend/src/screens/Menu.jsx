@@ -1,13 +1,25 @@
-import React from "react";
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../Components/Nav";
 import Footer from "../Components/Footer";
+import { addToCart } from "../redux/cartSlice";
+
+const SIGNATURE_SHOP_ID = "foodbowl-signature-menu";
+const SIGNATURE_SHOP_NAME = "FoodBowl Signature Kitchen";
 
 const Menu = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [toastMessage, setToastMessage] = useState("");
+
   const foodItems = [
     {
       id: 1,
       name: "Margherita Pizza",
       price: "₹299",
+      numericPrice: 299,
+      foodType: "veg",
       desc: "Classic cheese pizza with fresh basil & tomato sauce.",
       img: "https://images.unsplash.com/photo-1601924582971-c9d3f5b4d0c6?auto=format&fit=crop&w=800&q=80",
       category: "Pizza",
@@ -17,6 +29,8 @@ const Menu = () => {
       id: 2,
       name: "Loaded Veggie Burger",
       price: "₹189",
+      numericPrice: 189,
+      foodType: "veg",
       desc: "Crispy veg patty with cheese, lettuce & house special sauce.",
       img: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80",
       category: "Burger",
@@ -26,6 +40,8 @@ const Menu = () => {
       id: 3,
       name: "Creamy White Sauce Pasta",
       price: "₹229",
+      numericPrice: 229,
+      foodType: "veg",
       desc: "Penne pasta tossed in rich, creamy Alfredo sauce.",
       img: "https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=800&q=80",
       category: "Pasta",
@@ -35,6 +51,8 @@ const Menu = () => {
       id: 4,
       name: "Chocolate Ice Cream Sundae",
       price: "₹129",
+      numericPrice: 129,
+      foodType: "veg",
       desc: "Scoops of chocolate ice cream topped with nuts & syrup.",
       img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80",
       category: "Dessert",
@@ -44,6 +62,8 @@ const Menu = () => {
       id: 5,
       name: "Masala Fries",
       price: "₹99",
+      numericPrice: 99,
+      foodType: "veg",
       desc: "Crispy fries tossed with spicy masala seasoning.",
       img: "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=800&q=80",
       category: "Snacks",
@@ -53,6 +73,8 @@ const Menu = () => {
       id: 6,
       name: "Paneer Tikka",
       price: "₹249",
+      numericPrice: 249,
+      foodType: "veg",
       desc: "Smoky grilled paneer cubes with mint chutney.",
       img: "https://images.unsplash.com/photo-1604908176997-1251884b08a3?auto=format&fit=crop&w=800&q=80",
       category: "Indian",
@@ -62,6 +84,8 @@ const Menu = () => {
       id: 7,
       name: "Veg Hakka Noodles",
       price: "₹199",
+      numericPrice: 199,
+      foodType: "veg",
       desc: "Street-style noodles loaded with veggies & flavour.",
       img: "https://images.unsplash.com/photo-1506354666786-959d6d497f1a?auto=format&fit=crop&w=800&q=80",
       category: "Chinese",
@@ -71,6 +95,8 @@ const Menu = () => {
       id: 8,
       name: "Grilled Sandwich",
       price: "₹149",
+      numericPrice: 149,
+      foodType: "veg",
       desc: "Cheese-loaded grilled sandwich with tangy sauces.",
       img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
       category: "Sandwich",
@@ -78,9 +104,50 @@ const Menu = () => {
     },
   ];
 
+  const dispatchSignatureItem = (item) => {
+    dispatch(
+      addToCart({
+        item: {
+          _id: `signature-${item.id}`,
+          name: item.name,
+          price: item.numericPrice,
+          image: item.img,
+          foodType: item.foodType || "veg",
+          category: item.category,
+          quantity: 1,
+        },
+        shopId: SIGNATURE_SHOP_ID,
+        shopName: SIGNATURE_SHOP_NAME,
+      })
+    );
+  };
+
+  const handleAddToCart = (item) => {
+    dispatchSignatureItem(item);
+    setToastMessage(`✅ ${item.name} added to cart!`);
+    setTimeout(() => {
+      setToastMessage("");
+    }, 2500);
+  };
+
+  const handleOrderNow = (item) => {
+    dispatchSignatureItem(item);
+    navigate("/cart");
+  };
+
   return (
     <div className="bg-dark text-light min-vh-100">
       <Navbar />
+
+      {toastMessage && (
+        <div
+          className="alert alert-success position-fixed shadow"
+          style={{ top: "80px", right: "20px", zIndex: 9999, minWidth: "260px" }}
+          role="alert"
+        >
+          {toastMessage}
+        </div>
+      )}
 
       <section
         className="py-5"
@@ -150,9 +217,22 @@ const Menu = () => {
 
                     <h6 className="text-success fw-bold mb-3">{item.price}</h6>
 
-                    <button className="btn btn-success w-100 mt-auto">
-                      Order Now
-                    </button>
+                    <div className="d-flex gap-2 mt-auto">
+                      <button
+                        type="button"
+                        className="btn btn-outline-success w-50"
+                        onClick={() => handleAddToCart(item)}
+                      >
+                        Add to Cart
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-success w-50"
+                        onClick={() => handleOrderNow(item)}
+                      >
+                        Order Now
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

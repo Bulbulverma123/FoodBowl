@@ -112,16 +112,18 @@ const Navbar = ({ setSearch }) => {
                   aria-label="Search"
                   onChange={(e) => setSearch(e.target.value)}
                 />
-                {/* Cart button - should be a link */}
-                <Link to="/cart" className="btn btn-light position-relative">
-                  <i className="fa-solid fa-cart-shopping"></i>
-                  {totalItems > 0 && (
-                    <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                      {totalItems}
-                    </span>
-                  )}
-                </Link>
               </form>
+            )}
+            {/* Cart button - visible for logged-in users across pages */}
+            {userData && userData.role === "user" && (
+              <Link to="/cart" className="btn btn-light position-relative">
+                <i className="fa-solid fa-cart-shopping"></i>
+                {totalItems > 0 && (
+                  <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {totalItems}
+                  </span>
+                )}
+              </Link>
             )}
             {/* Conditionally render Login or Logout button */}
             {userData ? (

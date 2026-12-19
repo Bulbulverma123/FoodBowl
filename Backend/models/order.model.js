@@ -5,7 +5,7 @@ const shopOrderItemSchema = new mongoose.Schema({
   item: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Item",
-    required: true
+    required: false
   },
   name: String,
   price: Number,
@@ -16,12 +16,18 @@ const shopOrderSchema = new mongoose.Schema({
   shop: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Shop",
-    required: true
+    required: false,
+    default: null
+  },
+  shopName: {
+    type: String,
+    default: ""
   },
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    required: true
+    required: false,
+    default: null
   },
   subtotal: {
     type: Number,

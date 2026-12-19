@@ -56,15 +56,33 @@ export const placeOrder = async (req, res) => {
 
     // Create shop orders
     const shopOrders = await Promise.all(Object.keys(groupItemsByShop).map(async (shopId) => {
+      const items = groupItemsByShop[shopId];
+      const subtotal = items.reduce((sum, i) => sum + Number(i.price) * Number(i.quantity), 0);
+
+      // Support Signature Menu items that are not tied to a DB shop document
+      if (shopId === "foodbowl-signature-menu" || !mongoose.Types.ObjectId.isValid(shopId)) {
+        return {
+          shop: null,
+          shopName: items[0]?.shopName || "FoodBowl Signature Kitchen",
+          owner: null,
+          subtotal,
+          shopOrderItems: items.map((i) => ({
+            item: mongoose.Types.ObjectId.isValid(i.id) ? i.id : null,
+            name: i.name,
+            price: Number(i.price),
+            quantity: Number(i.quantity)
+          }))
+        };
+      }
+
       const shop = await Shop.findById(shopId).populate("owner");
       if (!shop) {
         throw new Error("Shop not found");
       }
-      const items = groupItemsByShop[shopId];
-      const subtotal = items.reduce((sum, i) => sum + Number(i.price) * Number(i.quantity), 0);
 
       return {
         shop: shop._id,
+        shopName: shop.name,
         owner: shop.owner._id,
         subtotal,
         shopOrderItems: items.map((i) => ({
